@@ -1,5 +1,7 @@
 # Bhanak (भनक)
 
+**Live app: https://bhanak.vercel.app** (tap "Recording जाँचें", then a sample call)
+
 **Bhanak catches a scam call while it is still going on**, in the user's own language. It
 listens on speaker, warns aloud, shows the exact lines that give the scam away, and helps an
 elder tell their family with one tap.
@@ -141,6 +143,8 @@ languages, and real callers speak differently.
   15 seconds of the call then.
 - Sarvam 105B can give different quotes on different runs, or none. After a false alarm it
   still names a scam type, because it explains the Prism decision.
+- The Sarvam 105B summary is sometimes unclear or not exact. The risk score and the quoted
+  lines are the more reliable parts.
 - A web app cannot cut a phone call. It can only tell the user to do it.
 - iPhone browsers do not support vibration.
 - The warning texts in languages other than Hindi and English need a check by native speakers.
