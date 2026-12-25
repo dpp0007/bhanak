@@ -49,6 +49,14 @@ Choose an audio file, or tap a sample call. The browser cuts it into 25-second W
 (Saaras REST accepts up to 30 seconds) and runs the same check. It checks the first 5 minutes.
 The samples in `public/samples/` are invented and spoken by Bulbul (`npm run samples`).
 
+## Install and deploy
+
+The app has a web app manifest and icons, so "Add to Home screen" installs it. It has no
+offline mode: every check needs the internet.
+
+To deploy on Vercel, import the repository, add the environment variable `SARVAM_API_KEY`,
+and deploy.
+
 ## Test results
 
 `npm run test:calls` runs the same Prism question and Sarvam 105B check as the app on the transcripts in `test-calls/`
@@ -96,4 +104,5 @@ real calls or other languages.
 - A web app cannot cut a phone call. It can only tell the user to do it.
 - iPhone browsers do not support vibration.
 - The warning texts in languages other than Hindi and English need a check by native speakers.
-- The API routes have no request limit yet. Do not share a public deployment.
+- The request limit (90 API requests a minute for each address) lives in server memory.
+  It slows abuse of a public link but does not stop it. Watch your Sarvam credits.
