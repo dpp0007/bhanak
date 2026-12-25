@@ -10,6 +10,8 @@ export function useCallCheck() {
   const [parts, setParts] = useState<string[]>([]);
   const [risk, setRisk] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [peakRisk, setPeakRisk] = useState<number | null>(null);
+  const [call, setCall] = useState(0);
 
   const partsRef = useRef<string[]>([]);
   // Replies from an old call, or older than the score on screen, are ignored.
@@ -25,6 +27,8 @@ export function useCallCheck() {
     shownRef.current = askedRef.current;
     setParts([]);
     setRisk(null);
+    setPeakRisk(null);
+    setCall(callRef.current);
     setError("");
     mutedRef.current = { from: 0, until: 0 };
     languageRef.current = null;
@@ -71,6 +75,7 @@ export function useCallCheck() {
       if (call !== callRef.current || asked <= shownRef.current) return;
       shownRef.current = asked;
       setRisk(score.risk);
+      setPeakRisk((old) => Math.max(old ?? 0, score.risk));
     } catch {
       if (call === callRef.current) {
         setError("अभी जाँच नहीं हो पा रही। Internet जाँचें।");
@@ -84,6 +89,8 @@ export function useCallCheck() {
   return {
     text: parts.filter(Boolean).join(" "),
     risk,
+    peakRisk,
+    call,
     error,
     addPart,
     reset,

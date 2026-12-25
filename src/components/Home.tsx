@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AfterCall } from "@/components/AfterCall";
 import { AlertScreen } from "@/components/AlertScreen";
 import { CatMascot } from "@/components/CatMascot";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { LiveCall } from "@/components/LiveCall";
 import { Settings } from "@/components/Settings";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "@/lib/languages";
-import { ALERT_AT } from "@/lib/scamQuestion";
+import { ALERT_AT, CAUTION_AT } from "@/lib/scamQuestion";
+import { useAnalysis } from "@/lib/useAnalysis";
 import { useCallCheck } from "@/lib/useCallCheck";
 import { useChunkRecorder } from "@/lib/useChunkRecorder";
 import { useStoredValue } from "@/lib/useStoredValue";
@@ -20,10 +22,19 @@ export function Home() {
   const [alertDismissed, setAlertDismissed] = useState(false);
   const [voiceFailed, setVoiceFailed] = useState(false);
   const [micError, setMicError] = useState("");
-  const { text, risk, error, addPart, reset, muteFor, heardLanguage } = useCallCheck();
+  const { text, risk, peakRisk, call, error, addPart, reset, muteFor, heardLanguage } = useCallCheck();
   const { unlock, speak, silence } = useWarningVoice();
   const chosen = isLanguageCode(language) ? language : DEFAULT_LANGUAGE;
   const { listening, start, stop } = useChunkRecorder(addPart);
+
+  // Red flags: during a doubtful call, and for every call after it ends.
+  const { analysis, pending } = useAnalysis(
+    call,
+    text,
+    chosen,
+    (peakRisk ?? 0) >= CAUTION_AT,
+    view === "live" && (!listening || (peakRisk ?? 0) >= CAUTION_AT),
+  );
 
   // One alert for each call. It stays until the user closes it, even if the
   // score drops later.
@@ -78,16 +89,31 @@ export function Home() {
     }
   }
 
+  if (view === "live" && !listening) {
+    return (
+      <AfterCall
+        peakRisk={peakRisk}
+        analysis={analysis}
+        pending={pending}
+        text={text}
+        familyNumber={familyNumber}
+        onBack={() => setView("home")}
+      />
+    );
+  }
+
   if (view === "live") {
     return (
       <>
         <LiveCall
-          listening={listening}
+          flags={analysis?.flags ?? []}
           text={text}
           risk={risk}
           error={error}
-          onStop={stop}
-          onBack={() => setView("home")}
+          onStop={() => {
+            silence();
+            stop();
+          }}
         />
         {alertOpen && (
           <AlertScreen

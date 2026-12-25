@@ -1,3 +1,5 @@
+import { CAUTION_AT } from "@/lib/scamQuestion";
+
 /** Digits with country code, as wa.me needs. A 10-digit number is Indian. */
 export function normalizePhone(input: string) {
   let digits = input.replace(/\D/g, "").replace(/^0+/, "");
@@ -9,7 +11,9 @@ export function normalizePhone(input: string) {
 export function familyLink(number: string, riskPercent: number) {
   // No call text in the message: it can hold private details.
   const message =
-    `मुझे अभी एक शक वाला call आया है। भनक के अनुसार यह धोखा हो सकता है (खतरा ${riskPercent}%)। ` +
-    "कृपया मुझे तुरंत phone करें।";
+    riskPercent >= CAUTION_AT * 100
+      ? `मुझे अभी एक शक वाला call आया है। भनक के अनुसार यह धोखा हो सकता है (खतरा ${riskPercent}%)। ` +
+        "कृपया मुझे तुरंत phone करें।"
+      : "मुझे अभी एक call आया था। कृपया समय मिलते ही मुझे phone करें।";
   return `https://wa.me/${normalizePhone(number)}?text=${encodeURIComponent(message)}`;
 }
