@@ -1,9 +1,28 @@
 # Bhanak (भनक)
 
-Bhanak listens to a phone call on speaker, finds scam signs in Indian languages,
-warns the user aloud and helps them tell their family.
+**Bhanak catches a scam call while it is still going on**, in the user's own language. It
+listens on speaker, warns aloud, shows the exact lines that give the scam away, and helps an
+elder tell their family with one tap.
 
-Sarvam Year-End Hackathon, Save More Money track. **Work in progress.**
+Sarvam Year-End Hackathon, Save More Money track.
+
+## The problem
+
+A scam works during the call: fear, hurry and "do not tell anyone". Official figures reported
+by [Mint](https://livemint.com/money/personal-finance/digital-arrest-cyber-fraud-rbi-new-bank-rules-compensation-11795578629912.html):
+21,928 "digital arrest" complaints with over ₹647 crore lost from January to August 2026, and
+₹55,659 crore of reported cyber fraud losses from 2021 to 2025. A caller ID app judges the
+number. Bhanak judges what the caller says.
+
+## Sarvam products used
+
+| Product | What it does here | Code |
+|---|---|---|
+| Saaras (`saaras:v4`) | Speech to text, language auto-detect | `src/app/api/transcribe` |
+| Sarvam Prism (`sarvam-prism`) | The scam risk score | `src/app/api/risk` |
+| Bulbul (`bulbul:v4-flash`) | The spoken warning, and the sample calls | `src/app/api/speak` |
+| Sarvam 105B (`sarvam-105b`) | Scam type, summary and red-flag lines | `src/lib/server/analyze.ts` |
+| Sarvam Translate (`sarvam-translate:v1`) | Meaning of each red-flag line in the user's language, and the screens in nine more languages | `src/lib/server/meaning.ts`, `scripts/translate-ui.ts` |
 
 ## Setup
 
@@ -16,7 +35,7 @@ npm run dev
 
 The microphone works only on `localhost` or on HTTPS.
 
-## How it works now
+## How it works
 
 1. The browser records 5-second parts.
 2. `/api/transcribe` makes text with **Saaras** (`saaras:v4`, language auto-detect).
@@ -92,6 +111,27 @@ as a real OTP scam.
 These results are optimistic: the transcripts are short, clean, invented samples, and the
 same author wrote them and the question. They do not measure speech-to-text mistakes,
 real calls or other languages.
+
+### Other languages
+
+`npm run test:languages` translates the same 20 calls with Sarvam Translate (saved in
+`test-calls-languages/`) and runs Prism on them. Run on 25 December 2026:
+
+| language | scam calls with alert | normal calls with alert | alerts wrong on |
+|---|---|---|---|
+| English | 10 / 10 | 1 / 10 | normal/02-delivery-otp (0.98) |
+| Bengali | 10 / 10 | 1 / 10 | normal/02-delivery-otp (0.97) |
+| Gujarati | 10 / 10 | 1 / 10 | normal/02-delivery-otp (0.97) |
+| Kannada | 10 / 10 | 1 / 10 | normal/02-delivery-otp (0.97) |
+| Malayalam | 10 / 10 | 2 / 10 | normal/02-delivery-otp (0.95), normal/08-school (0.88) |
+| Marathi | 10 / 10 | 1 / 10 | normal/02-delivery-otp (0.97) |
+| Odia | 10 / 10 | 1 / 10 | normal/02-delivery-otp (0.97) |
+| Punjabi | 10 / 10 | 1 / 10 | normal/02-delivery-otp (0.97) |
+| Tamil | 10 / 10 | 1 / 10 | normal/02-delivery-otp (0.97) |
+| Telugu | 10 / 10 | 1 / 10 | normal/02-delivery-otp (0.97) |
+
+This tests Prism on machine-translated text. It does not test speech-to-text in these
+languages, and real callers speak differently.
 
 ## Limits
 

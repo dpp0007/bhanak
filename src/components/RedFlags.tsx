@@ -12,6 +12,7 @@ export function RedFlags({ flags }: { flags: Analysis["flags"] }) {
             {t(FLAG_KEYS[flag.type])}
           </span>
           <q className="mt-2 block text-xl">{flag.quote}</q>
+          {flag.meaning && <p className="mt-1 text-indigo-soft">= {flag.meaning}</p>}
         </li>
       ))}
     </ul>

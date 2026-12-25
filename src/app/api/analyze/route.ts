@@ -1,6 +1,7 @@
 import { SarvamAIError } from "sarvamai";
 import { DEFAULT_LANGUAGE, isLanguageCode } from "@/lib/languages";
 import { analyzeCall } from "@/lib/server/analyze";
+import { addMeanings } from "@/lib/server/meaning";
 import { sarvam } from "@/lib/server/sarvam";
 
 // Room for several minutes of speech.
@@ -23,7 +24,13 @@ export async function POST(request: Request) {
   const language = isLanguageCode(body?.language) ? body.language : DEFAULT_LANGUAGE;
 
   try {
-    return Response.json(await analyzeCall(client, text.slice(-MAX_CHARS), language, body?.suspected === true));
+    const analysis = await analyzeCall(
+      client,
+      text.slice(-MAX_CHARS),
+      language,
+      body?.suspected === true,
+    );
+    return Response.json(await addMeanings(client, analysis, language));
   } catch (error) {
     const status = error instanceof SarvamAIError ? error.statusCode : undefined;
     console.error("Sarvam 105B request failed", status ?? "bad reply");

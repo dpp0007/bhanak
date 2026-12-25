@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:calls": "node --env-file-if-exists=.env.local scripts/check-test-calls.ts",
     "translate": "node --env-file-if-exists=.env.local scripts/translate-ui.ts",
-    "samples": "node --env-file-if-exists=.env.local scripts/make-samples.ts"
+    "samples": "node --env-file-if-exists=.env.local scripts/make-samples.ts",
+    "test:languages": "node --env-file-if-exists=.env.local scripts/check-languages.ts"
   },
   "dependencies": {
     "next": "16.5.3",

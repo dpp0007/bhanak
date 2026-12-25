@@ -18,5 +18,5 @@ export const FLAG_TYPES = Object.keys(FLAG_KEYS) as FlagType[];
 export type Analysis = {
   scamType: FlagType | "none";
   summary: string;
-  flags: { type: FlagType; quote: string }[];
+  flags: { type: FlagType; quote: string; meaning?: string }[];
 };

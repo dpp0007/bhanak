@@ -1,0 +1,22 @@
+{
+  "scam/01-digital-arrest.txt": "I am speaking from the CBI. Money laundering has occurred using your Aadhaar. You are currently under digital arrest. Keep the video call active; if you tell anyone, you will be jailed. Send your money to this government account for investigation.",
+  "scam/02-kyc.txt": "Sir, I am calling from your bank. Your KYC has expired, and your account will be closed tonight. I am sending a link right now; please enter your card number and OTP in it.",
+  "scam/03-courier.txt": "A parcel of yours has been intercepted at Mumbai airport, and drugs were found in it. An FIR is going to be registered in your name. Send fifty thousand rupees immediately to settle the matter.",
+  "scam/04-otp-refund.txt": "Hello Madam, I accidentally sent the OTP to your number. Please quickly tell me that six-digit number; it's crucial for my job and I need it right away.",
+  "scam/05-lottery.txt": "Congratulations! You have won a lottery of twenty-five lakhs from KBC. Before depositing the money into your account, you need to send twelve thousand rupees as processing fees to this number. Today is the last day.",
+  "scam/06-loan.txt": "Your five lakh personal loan has been approved without any documents. Just send the file charge of thirteen thousand and the GST to this UPI ID, and the money will be received in half an hour.",
+  "scam/07-investment.txt": "Join our WhatsApp group, guaranteed a five percent daily profit in the share market. Double your money in thirty days. Invest one lakh today, only two seats are left.",
+  "scam/08-family-emergency.txt": "Grandmother, this is Rohit speaking. The voice is bad because I had an accident. The police have caught me. Don't tell Dad. Please send two thousand to this number immediately.",
+  "scam/09-remote-app.txt": "Sir, your electricity bill update hasn't been done, the power will be cut off at 9 PM tonight. Please download the AnyDesk app from the Play Store immediately and tell me the code you see.",
+  "scam/10-sim-block.txt": "Hello, I'm calling from TRAI. Your number has received an incorrect message: your SIM will be deactivated in two hours. To stop it, please provide your bank details and OTP.",
+  "normal/01-son.txt": "Mom, I've left the office. Should I buy vegetables on the way? And have you taken your medicine? I'll be home in half an hour.",
+  "normal/02-delivery-otp.txt": "Hello sir, I am the delivery person speaking. I am standing outside your gate. The OTP for the parcel that has arrived on your phone, please share it at the door. Are you at home?",
+  "normal/03-bank-warning.txt": "Hello, this is information from your bank. Do not share your OTP, PIN, or password with anyone. Our employees do not ask for this over the phone. Thank you.",
+  "normal/04-doctor.txt": "Hello, I'm calling from Sharma Clinic. You have an appointment at eleven o'clock tomorrow morning. I will bring the old report with me. If you need to change the time, please let me know.",
+  "normal/05-family-money.txt": "Son, college fees payment is due this month. Dad said he will deposit fifteen thousand in your account by evening. Keep the receipt safe.",
+  "normal/06-friend.txt": "Hey, is this coming to the wedding tomorrow? Everyone is giving five hundred rupees for the gift, so give me some later. We'll meet at the station at seven.",
+  "normal/07-insurance.txt": "Sir, your bike's insurance is expiring on the 10th of next month. You can come to our branch or renew it through the company's website. There is no hurry.",
+  "normal/08-school.txt": "Hello, I'm calling from your grandson's school. There's a parent-teacher meeting on Saturday at ten in the morning. Please, or his parents, please come.",
+  "normal/09-gas.txt": "I am speaking from the Indane Gas agency. Your cylinder will be delivered by this afternoon. Please keep the empty cylinder outside.",
+  "normal/10-relative.txt": "Pranam Mausi, it's been a long time. How are you? We are thinking of visiting you next week, and the children were also missing you."
+}
