@@ -1,5 +1,5 @@
 import type { SarvamAIClient } from "sarvamai";
-import type { LanguageCode } from "@/lib/languages";
+import { LANGUAGES, type LanguageCode } from "@/lib/languages";
 import type { Analysis } from "@/lib/redFlags";
 
 const plain = (text: string) => text.toLowerCase().replace(/[\p{P}\p{S}\s]+/gu, "");
@@ -16,6 +16,33 @@ const SCRIPTS = [
   [/\p{Script=Kannada}/u, "kn-IN"],
   [/\p{Script=Malayalam}/u, "ml-IN"],
 ] as const;
+
+const scriptOf = (text: string) => SCRIPTS.find(([script]) => script.test(text))?.[0];
+
+/**
+ * Sarvam 105B sometimes writes the summary in the language of the call, not in
+ * the user's language. The script shows this; then translate it.
+ */
+async function fixSummary(client: SarvamAIClient, summary: string, language: LanguageCode) {
+  const wanted = scriptOf(LANGUAGES.find((l) => l.code === language)!.label);
+  const written = scriptOf(summary);
+  if (written === wanted) return summary;
+  const source = SCRIPTS.find(([script]) => script === written)?.[1] ?? "en-IN";
+  try {
+    const { translated_text } = await client.text.translate(
+      {
+        input: summary.slice(0, 2000),
+        source_language_code: source,
+        target_language_code: language,
+        model: "sarvam-translate:v1",
+      },
+      { timeoutInSeconds: 8, maxRetries: 1 },
+    );
+    return translated_text;
+  } catch {
+    return summary;
+  }
+}
 
 function sourceOf(quote: string, target: LanguageCode): LanguageCode {
   const found = SCRIPTS.find(([script]) => script.test(quote));
@@ -58,5 +85,5 @@ export async function addMeanings(
       }
     }),
   );
-  return { ...analysis, flags };
+  return { ...analysis, flags, summary: await fixSummary(client, analysis.summary, language) };
 }
