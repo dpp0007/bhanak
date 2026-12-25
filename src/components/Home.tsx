@@ -1,40 +1,115 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertScreen } from "@/components/AlertScreen";
 import { CatMascot } from "@/components/CatMascot";
+import { LanguagePicker } from "@/components/LanguagePicker";
 import { LiveCall } from "@/components/LiveCall";
-import { DEFAULT_LANGUAGE, LANGUAGES } from "@/lib/languages";
+import { Settings } from "@/components/Settings";
+import { DEFAULT_LANGUAGE, isLanguageCode } from "@/lib/languages";
+import { ALERT_AT } from "@/lib/scamQuestion";
 import { useCallCheck } from "@/lib/useCallCheck";
 import { useChunkRecorder } from "@/lib/useChunkRecorder";
 import { useStoredValue } from "@/lib/useStoredValue";
+import { useWarningVoice } from "@/lib/useWarningVoice";
 
 export function Home() {
   const [language, setLanguage] = useStoredValue("bhanak.language", DEFAULT_LANGUAGE);
-  const [live, setLive] = useState(false);
+  const [familyNumber, setFamilyNumber] = useStoredValue("bhanak.family", "");
+  const [view, setView] = useState<"home" | "live" | "settings">("home");
+  const [alertDismissed, setAlertDismissed] = useState(false);
+  const [voiceFailed, setVoiceFailed] = useState(false);
   const [micError, setMicError] = useState("");
-  const { text, risk, error, addPart, reset } = useCallCheck();
+  const { text, risk, error, addPart, reset, muteFor, heardLanguage } = useCallCheck();
+  const { unlock, speak, silence } = useWarningVoice();
+  const chosen = isLanguageCode(language) ? language : DEFAULT_LANGUAGE;
   const { listening, start, stop } = useChunkRecorder(addPart);
 
+  // One alert for each call. It stays until the user closes it, even if the
+  // score drops later.
+  const [alertRisk, setAlertRisk] = useState<number | null>(null);
+  if (alertRisk === null && risk !== null && risk >= ALERT_AT) setAlertRisk(risk);
+  const alertOpen = alertRisk !== null && !alertDismissed;
+
+  const chosenRef = useRef(chosen);
+  useEffect(() => {
+    chosenRef.current = chosen;
+  }, [chosen]);
+
+  // Speak in the language of the call, or else in the chosen language.
+  const warn = useCallback(() => {
+    const heard = heardLanguage();
+    navigator.vibrate?.([600, 200, 600, 200, 900]);
+    muteFor(15000);
+    speak(isLanguageCode(heard) ? heard : chosenRef.current).then(
+      (length) => {
+        muteFor(length);
+        setVoiceFailed(false);
+      },
+      () => {
+        muteFor(0);
+        setVoiceFailed(true);
+      },
+    );
+  }, [heardLanguage, muteFor, speak]);
+
+  useEffect(() => {
+    if (alertRisk !== null) warn();
+  }, [alertRisk, warn]);
+
+  function closeAlert() {
+    silence();
+    navigator.vibrate?.(0);
+    setAlertDismissed(true);
+  }
+
   async function begin() {
+    unlock(chosen);
     reset();
     setMicError("");
+    setAlertRisk(null);
+    setAlertDismissed(false);
+    setVoiceFailed(false);
     try {
       await start();
-      setLive(true);
+      setView("live");
     } catch {
       setMicError("Microphone की अनुमति दें, फिर दोबारा दबाएँ।");
     }
   }
 
-  if (live) {
+  if (view === "live") {
     return (
-      <LiveCall
-        listening={listening}
-        text={text}
-        risk={risk}
-        error={error}
-        onStop={stop}
-        onBack={() => setLive(false)}
+      <>
+        <LiveCall
+          listening={listening}
+          text={text}
+          risk={risk}
+          error={error}
+          onStop={stop}
+          onBack={() => setView("home")}
+        />
+        {alertOpen && (
+          <AlertScreen
+            familyNumber={familyNumber}
+            riskPercent={Math.round(alertRisk * 100)}
+            voiceFailed={voiceFailed}
+            onSpeakAgain={warn}
+            onClose={closeAlert}
+          />
+        )}
+      </>
+    );
+  }
+
+  if (view === "settings") {
+    return (
+      <Settings
+        familyNumber={familyNumber}
+        onSaveNumber={setFamilyNumber}
+        language={chosen}
+        onLanguage={setLanguage}
+        onBack={() => setView("home")}
       />
     );
   }
@@ -48,20 +123,7 @@ export function Home() {
 
       <CatMascot className="mx-auto w-48" />
 
-      <label className="rounded-3xl bg-card p-4 shadow-soft">
-        <span className="mb-2 block font-semibold">भाषा · Language</span>
-        <select
-          value={language}
-          onChange={(e) => setLanguage(e.target.value)}
-          className="h-14 w-full rounded-2xl border-2 border-indigo-ink bg-card px-4 text-xl"
-        >
-          {LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code}>
-              {l.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <LanguagePicker value={chosen} onChange={setLanguage} />
 
       <button
         type="button"
@@ -76,6 +138,14 @@ export function Home() {
           {micError}
         </p>
       )}
+
+      <button
+        type="button"
+        onClick={() => setView("settings")}
+        className="min-h-14 rounded-full border-2 border-indigo-ink bg-card font-semibold"
+      >
+        {familyNumber ? "परिवार का number बदलें" : "परिवार का number जोड़ें"}
+      </button>
 
       <p className="mt-auto rounded-2xl border-2 border-indigo-ink/20 p-4">
         साधारण phone call को <strong>speaker</strong> पर रखें और भनक को दूसरे phone पर चलाएँ। Internet

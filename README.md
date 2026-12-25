@@ -22,9 +22,12 @@ The microphone works only on `localhost` or on HTTPS.
 3. `/api/risk` asks **Sarvam Prism** (`sarvam-prism`, Decisions API) "Is this a scam call?"
    about the last 12 parts (about 60 seconds). The probability is the risk score.
 4. The meter and the cat show: below 40% safe, 40–69% be careful, 70% or more scam.
+5. At 70% or more, a full-screen alert opens (once for each call). **Bulbul**
+   (`bulbul:v4-flash`) speaks a warning in the detected language, the phone vibrates, and
+   "Tell my family" opens WhatsApp (`wa.me`) with a ready message. The message holds no
+   call text. The family number stays in the browser.
 
-Not built yet: spoken warning, red-flag chips, alert screen, family message, settings,
-after-call card, recording upload, PWA manifest.
+Not built yet: red-flag chips, after-call card, recording upload, PWA manifest.
 
 ## Test results
 
@@ -66,4 +69,9 @@ real calls or other languages.
 
 - A word at the edge of a 5-second part can be cut or lost.
 - Audio goes to Sarvam to make text. Bhanak does not store it.
+- Bhanak ignores the microphone while its own warning plays, so it misses up to about
+  15 seconds of the call then.
+- A web app cannot cut a phone call. It can only tell the user to do it.
+- iPhone browsers do not support vibration.
+- The warning texts in languages other than Hindi and English need a check by native speakers.
 - The API routes have no request limit yet. Do not share a public deployment.

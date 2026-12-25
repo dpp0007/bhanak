@@ -15,3 +15,7 @@ export const LANGUAGES = [
 export type LanguageCode = (typeof LANGUAGES)[number]["code"];
 
 export const DEFAULT_LANGUAGE: LanguageCode = "hi-IN";
+
+export function isLanguageCode(value: unknown): value is LanguageCode {
+  return LANGUAGES.some((l) => l.code === value);
+}

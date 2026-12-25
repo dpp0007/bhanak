@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 
+const PART_MS = 5000;
+
 // 12 parts of 5 seconds: about the last 60 seconds of the call.
 const WINDOW_PARTS = 12;
 
@@ -14,6 +16,8 @@ export function useCallCheck() {
   const callRef = useRef(0);
   const askedRef = useRef(0);
   const shownRef = useRef(0);
+  const mutedRef = useRef({ from: 0, until: 0 });
+  const languageRef = useRef<string | null>(null);
 
   const reset = useCallback(() => {
     callRef.current += 1;
@@ -22,21 +26,37 @@ export function useCallCheck() {
     setParts([]);
     setRisk(null);
     setError("");
+    mutedRef.current = { from: 0, until: 0 };
+    languageRef.current = null;
+  }, []);
+
+  /** Ignores what the microphone hears while the app itself speaks. */
+  const muteFor = useCallback((ms: number) => {
+    mutedRef.current = { from: Date.now(), until: Date.now() + ms };
   }, []);
 
   const addPart = useCallback(async (part: Blob, index: number) => {
     const call = callRef.current;
+    // The part just ended. Drop it if it overlaps the spoken warning, or the
+    // app would check its own words.
+    const end = Date.now();
+    const { from, until } = mutedRef.current;
+    if (end > from && end - PART_MS < until) return;
     try {
       const form = new FormData();
       form.append("file", part, part.type.includes("mp4") ? "part.mp4" : "part.webm");
       const res = await fetch("/api/transcribe", { method: "POST", body: form });
       if (!res.ok) throw new Error(`transcribe ${res.status}`);
-      const { transcript } = (await res.json()) as { transcript: string };
+      const { transcript, languageCode } = (await res.json()) as {
+        transcript: string;
+        languageCode: string | null;
+      };
       if (call !== callRef.current) return;
       setError("");
       if (!transcript.trim()) return;
 
       partsRef.current[index] = transcript;
+      languageRef.current = languageCode ?? languageRef.current;
       setParts([...partsRef.current]);
 
       const asked = ++askedRef.current;
@@ -58,5 +78,16 @@ export function useCallCheck() {
     }
   }, []);
 
-  return { text: parts.filter(Boolean).join(" "), risk, error, addPart, reset };
+  /** Language of the latest part, as Saaras detected it. */
+  const heardLanguage = useCallback(() => languageRef.current, []);
+
+  return {
+    text: parts.filter(Boolean).join(" "),
+    risk,
+    error,
+    addPart,
+    reset,
+    muteFor,
+    heardLanguage,
+  };
 }
