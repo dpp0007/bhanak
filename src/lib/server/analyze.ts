@@ -67,8 +67,15 @@ function verified(flags: Analysis["flags"], transcript: string) {
 export async function analyzeCall(
   ...args: Parameters<typeof askModel>
 ): Promise<Analysis> {
-  // The model sometimes fails once (for example, broken JSON), so try again once.
-  return askModel(...args).catch(() => askModel(...args));
+  // The model sometimes fails once (broken JSON, or no quotes for a suspected
+  // call), so try again one time.
+  const suspected = args[3];
+  const first = await askModel(...args).catch(() => null);
+  if (first && (first.flags.length > 0 || !suspected)) return first;
+  return askModel(...args).catch((error: unknown) => {
+    if (first) return first;
+    throw error;
+  });
 }
 
 async function askModel(
