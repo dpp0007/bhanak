@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { LanguagePicker } from "@/components/LanguagePicker";
+import { useLanguage } from "@/lib/i18n";
 import { normalizePhone } from "@/lib/whatsapp";
 
 type Props = {
   familyNumber: string;
   onSaveNumber: (value: string) => void;
-  language: string;
-  onLanguage: (value: string) => void;
   onBack: () => void;
 };
 
-export function Settings({ familyNumber, onSaveNumber, language, onLanguage, onBack }: Props) {
+export function Settings({ familyNumber, onSaveNumber, onBack }: Props) {
+  const { t, language, setLanguage } = useLanguage();
   const [number, setNumber] = useState(familyNumber);
   const invalid = number.trim() !== "" && !normalizePhone(number);
 
@@ -24,10 +24,10 @@ export function Settings({ familyNumber, onSaveNumber, language, onLanguage, onB
         onBack();
       }}
     >
-      <h1 className="font-display text-4xl font-extrabold">Settings</h1>
+      <h1 className="font-display text-4xl font-extrabold">{t("settings")}</h1>
 
       <label className="rounded-3xl bg-card p-4 shadow-soft">
-        <span className="mb-2 block font-semibold">परिवार का WhatsApp number</span>
+        <span className="mb-2 block font-semibold">{t("familyNumber")}</span>
         <input
           type="tel"
           inputMode="tel"
@@ -40,20 +40,20 @@ export function Settings({ familyNumber, onSaveNumber, language, onLanguage, onB
         />
         {invalid && (
           <span role="alert" className="mt-2 block font-semibold text-danger">
-            10 अंकों का number लिखें।
+            {t("badNumber")}
           </span>
         )}
       </label>
 
-      <LanguagePicker value={language} onChange={onLanguage} />
+      <LanguagePicker value={language} onChange={setLanguage} />
 
-      <p className="text-indigo-soft">यह number सिर्फ़ इसी phone के browser में रहता है।</p>
+      <p className="text-indigo-soft">{t("numberPrivate")}</p>
 
       <button
         type="submit"
         className="mt-auto min-h-20 rounded-full bg-coral font-display text-2xl font-bold shadow-soft active:bg-coral-dark"
       >
-        Save करें
+        {t("save")}
       </button>
     </form>
   );

@@ -1,10 +1,10 @@
+"use client";
+
+import { useLanguage } from "@/lib/i18n";
+
 export type CatMood = "safe" | "suspicious" | "scam";
 
-const LABEL: Record<CatMood, string> = {
-  safe: "आराम से बैठी बिल्ली",
-  suspicious: "कान खड़े किए बिल्ली",
-  scam: "रोएँ खड़े किए हुई बिल्ली",
-};
+const LABEL = { safe: "catSafe", suspicious: "catSuspicious", scam: "catScam" } as const;
 
 const EARS: Record<CatMood, { left: string; right: string }> = {
   safe: { left: "M52 92 L18 38 L92 62 Z", right: "M148 92 L182 38 L108 62 Z" },
@@ -22,9 +22,10 @@ const FUR = Array.from({ length: 48 }, (_, i) => {
 }).join(" ");
 
 export function CatMascot({ mood = "safe", className }: { mood?: CatMood; className?: string }) {
+  const { t } = useLanguage();
   const ears = EARS[mood];
   return (
-    <svg viewBox="0 0 200 210" role="img" aria-label={LABEL[mood]} className={className}>
+    <svg viewBox="0 0 200 210" role="img" aria-label={t(LABEL[mood])} className={className}>
       {mood === "scam" && <polygon points={FUR} fill="#4a4380" />}
       <path d={ears.left} fill="#4a4380" stroke="#4a4380" strokeWidth="10" strokeLinejoin="round" />
       <path d={ears.right} fill="#4a4380" stroke="#4a4380" strokeWidth="10" strokeLinejoin="round" />

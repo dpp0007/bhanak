@@ -9,7 +9,7 @@ const WINDOW_PARTS = 12;
 export function useCallCheck() {
   const [parts, setParts] = useState<string[]>([]);
   const [risk, setRisk] = useState<number | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
   const [peakRisk, setPeakRisk] = useState<number | null>(null);
   const [call, setCall] = useState(0);
 
@@ -29,7 +29,7 @@ export function useCallCheck() {
     setRisk(null);
     setPeakRisk(null);
     setCall(callRef.current);
-    setError("");
+    setError(false);
     mutedRef.current = { from: 0, until: 0 };
     languageRef.current = null;
   }, []);
@@ -56,7 +56,7 @@ export function useCallCheck() {
         languageCode: string | null;
       };
       if (call !== callRef.current) return;
-      setError("");
+      setError(false);
       if (!transcript.trim()) return;
 
       partsRef.current[index] = transcript;
@@ -78,7 +78,7 @@ export function useCallCheck() {
       setPeakRisk((old) => Math.max(old ?? 0, score.risk));
     } catch {
       if (call === callRef.current) {
-        setError("अभी जाँच नहीं हो पा रही। Internet जाँचें।");
+        setError(true);
       }
     }
   }, []);

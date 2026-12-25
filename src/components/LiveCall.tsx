@@ -1,6 +1,7 @@
 import { CatMascot } from "@/components/CatMascot";
 import { RedFlags } from "@/components/RedFlags";
 import { RiskMeter } from "@/components/RiskMeter";
+import { useLanguage } from "@/lib/i18n";
 import type { Analysis } from "@/lib/redFlags";
 import { riskLevel } from "@/lib/scamQuestion";
 
@@ -8,11 +9,12 @@ type Props = {
   flags: Analysis["flags"];
   text: string;
   risk: number | null;
-  error: string;
+  error: boolean;
   onStop: () => void;
 };
 
 export function LiveCall({ flags, text, risk, error, onStop }: Props) {
+  const { t } = useLanguage();
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-5 py-6">
       <div className="relative mx-auto w-40">
@@ -24,14 +26,14 @@ export function LiveCall({ flags, text, risk, error, onStop }: Props) {
 
       {error && (
         <p role="alert" className="rounded-2xl bg-card p-4 font-semibold shadow-soft">
-          {error}
+          {t("checkError")}
         </p>
       )}
 
       <RedFlags flags={flags} />
 
       <section className="rounded-3xl bg-card p-4 shadow-soft">
-        <h2 className="mb-1 font-semibold text-indigo-soft">Call की बातें</h2>
+        <h2 className="mb-1 font-semibold text-indigo-soft">{t("callText")}</h2>
         <p className="max-h-52 overflow-y-auto text-xl">{text || "…"}</p>
       </section>
 
@@ -40,7 +42,7 @@ export function LiveCall({ flags, text, risk, error, onStop }: Props) {
         onClick={onStop}
         className="sticky bottom-4 mt-auto min-h-20 w-full rounded-full bg-coral font-display text-2xl font-bold shadow-soft active:bg-coral-dark"
       >
-        रोकें · Stop
+        {t("stop")}
       </button>
     </main>
   );

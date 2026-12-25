@@ -1,13 +1,14 @@
 import { RedFlags } from "@/components/RedFlags";
-import { FLAG_LABELS, type Analysis } from "@/lib/redFlags";
-import { riskLevel, type RiskLevel } from "@/lib/scamQuestion";
+import { useLanguage } from "@/lib/i18n";
+import { FLAG_KEYS, type Analysis } from "@/lib/redFlags";
+import { riskLevel } from "@/lib/scamQuestion";
 import { familyLink } from "@/lib/whatsapp";
 
-const HEADLINE: Record<RiskLevel, { words: string; color: string }> = {
-  safe: { words: "बड़ा खतरा नहीं दिखा", color: "text-safe" },
-  suspicious: { words: "इस call पर शक है", color: "text-warn" },
-  scam: { words: "यह धोखा हो सकता है", color: "text-danger" },
-};
+const HEADLINE = {
+  safe: { key: "cardSafe", color: "text-safe" },
+  suspicious: { key: "cardSuspicious", color: "text-warn" },
+  scam: { key: "cardScam", color: "text-danger" },
+} as const;
 
 type Props = {
   /** Highest score of the call, or null if nothing was checked. */
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function AfterCall({ peakRisk, analysis, pending, text, familyNumber, onBack }: Props) {
+  const { t } = useLanguage();
   const headline = peakRisk === null ? null : HEADLINE[riskLevel(peakRisk)];
   const percent = Math.round((peakRisk ?? 0) * 100);
 
@@ -27,51 +29,53 @@ export function AfterCall({ peakRisk, analysis, pending, text, familyNumber, onB
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 py-6">
       <section className="rounded-3xl bg-card p-5 shadow-soft">
         <h1 className={`font-display text-3xl font-extrabold ${headline?.color ?? ""}`}>
-          {headline?.words ?? (text ? "जाँच रही हूँ…" : "कोई बात सुनाई नहीं दी")}
+          {headline ? t(headline.key) : t(text ? "checking" : "nothingHeard")}
         </h1>
-        {peakRisk !== null && <p className="text-indigo-soft">सबसे ज़्यादा खतरा: {percent}%</p>}
+        {peakRisk !== null && <p className="text-indigo-soft">{t("peakRisk", { percent })}</p>}
         {analysis && analysis.scamType !== "none" && (
-          <p className="mt-2 font-semibold">किस तरह का: {FLAG_LABELS[analysis.scamType]}</p>
+          <p className="mt-2 font-semibold">
+            {t("scamKind")}: {t(FLAG_KEYS[analysis.scamType])}
+          </p>
         )}
         <p aria-live="polite" className="mt-2 text-xl">
-          {analysis?.summary ?? (pending ? "सारांश बन रहा है…" : "")}
+          {analysis?.summary ?? (pending ? t("summaryPending") : "")}
         </p>
-        {!analysis && !pending && text && <p>सारांश नहीं बन सका।</p>}
+        {!analysis && !pending && text && <p>{t("summaryFailed")}</p>}
       </section>
 
       {analysis && <RedFlags flags={analysis.flags} />}
 
       <section className="rounded-3xl bg-card p-5 shadow-soft">
-        <h2 className="font-display text-2xl font-bold">अब क्या करें</h2>
-        <p className="mt-1">पैसा चला गया है या OTP बता दिया है? देर न करें:</p>
+        <h2 className="font-display text-2xl font-bold">{t("nextSteps")}</h2>
+        <p className="mt-1">{t("moneyLost")}</p>
         {/* Number and portal checked on cybercrime.gov.in, 25 December 2026. */}
         <a
           href="tel:1930"
-          className="mt-3 flex min-h-14 items-center justify-center rounded-full border-2 border-indigo-ink font-bold"
+          className="mt-3 flex min-h-14 items-center justify-center rounded-full border-2 border-indigo-ink px-4 py-2 text-center font-bold"
         >
-          1930 पर call करें (Cyber Crime Helpline)
+          {t("call1930")}
         </a>
         <a
           href="https://cybercrime.gov.in"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 flex min-h-14 items-center justify-center rounded-full border-2 border-indigo-ink font-bold"
+          className="mt-2 flex min-h-14 items-center justify-center rounded-full border-2 border-indigo-ink px-4 py-2 text-center font-bold"
         >
-          cybercrime.gov.in पर शिकायत करें
+          {t("reportOnline")}
         </a>
-        <p className="mt-3">अपने bank को भी तुरंत बताएँ। शक हो तो वापस call न करें।</p>
+        <p className="mt-3">{t("tellBank")}</p>
       </section>
 
       <a
-        href={familyLink(familyNumber, percent)}
+        href={familyLink(familyNumber, percent, t)}
         target="_blank"
         rel="noopener noreferrer"
         className="flex min-h-20 items-center justify-center rounded-full bg-coral font-display text-2xl font-bold shadow-soft"
       >
-        परिवार को बताएँ
+        {t("tellFamily")}
       </a>
       <button type="button" onClick={onBack} className="min-h-14 underline">
-        वापस जाएँ
+        {t("back")}
       </button>
     </main>
   );

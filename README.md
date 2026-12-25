@@ -10,6 +10,7 @@ Sarvam Year-End Hackathon, Save More Money track. **Work in progress.**
 ```bash
 npm install
 cp .env.example .env.local   # then put your Sarvam API key in .env.local
+# Optional: npm run translate, npm run samples (they use credits)
 npm run dev
 ```
 
@@ -33,7 +34,20 @@ The microphone works only on `localhost` or on HTTPS.
 7. After **Stop**, a card shows the summary, the red flags and the next steps: helpline 1930
    and cybercrime.gov.in (checked on the official portal on 25 December 2026).
 
-Not built yet: recording upload, PWA manifest.
+## Languages
+
+- **Screens and family message:** Hindi, English, Bengali, Gujarati, Kannada, Malayalam,
+  Marathi, Odia, Punjabi, Tamil and Telugu. English and Hindi are written by hand. The other
+  nine come from **Sarvam Translate** (`npm run translate`) and need a native-speaker check.
+- **Spoken warning:** the same 11 languages. It uses the language that you picked. If you
+  picked none, it uses the language that Saaras heard.
+- **The call itself:** the language is detected, so the caller can speak another language.
+
+## Check a recording
+
+Choose an audio file, or tap a sample call. The browser cuts it into 25-second WAV parts
+(Saaras REST accepts up to 30 seconds) and runs the same check. It checks the first 5 minutes.
+The samples in `public/samples/` are invented and spoken by Bulbul (`npm run samples`).
 
 ## Test results
 

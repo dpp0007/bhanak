@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { CatMascot } from "@/components/CatMascot";
+import { useLanguage } from "@/lib/i18n";
 import { familyLink } from "@/lib/whatsapp";
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function AlertScreen({ familyNumber, riskPercent, voiceFailed, onSpeakAgain, onClose }: Props) {
+  const { t } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   // A modal dialog keeps the focus inside and hides the page behind it.
@@ -33,35 +35,35 @@ export function AlertScreen({ familyNumber, riskPercent, voiceFailed, onSpeakAga
           <CatMascot mood="scam" className="w-28" />
         </div>
         <h2 id="alert-title" className="font-display text-4xl font-extrabold">
-          रुकिए! धोखा हो सकता है
+          {t("alertTitle")}
         </h2>
 
-        <ol className="rounded-3xl bg-card p-5 text-left text-xl font-semibold text-indigo-ink shadow-soft">
-          <li>1. अभी phone काट दें।</li>
-          <li>2. पैसा, OTP या PIN न दें।</li>
-          <li>3. कोई app install न करें।</li>
-          <li>4. परिवार से बात करें।</li>
+        <ol className="list-inside list-decimal rounded-3xl bg-card p-5 text-left text-xl font-semibold text-indigo-ink shadow-soft">
+          <li>{t("step1")}</li>
+          <li>{t("step2")}</li>
+          <li>{t("step3")}</li>
+          <li>{t("step4")}</li>
         </ol>
 
-        {voiceFailed && <p role="alert">आवाज़ नहीं चल सकी। ऊपर की बातें पढ़ें।</p>}
+        {voiceFailed && <p role="alert">{t("voiceFailed")}</p>}
 
         <a
-          href={familyLink(familyNumber, riskPercent)}
+          href={familyLink(familyNumber, riskPercent, t)}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-auto flex min-h-20 items-center justify-center rounded-full bg-cream font-display text-2xl font-bold text-indigo-ink shadow-soft"
         >
-          परिवार को बताएँ
+          {t("tellFamily")}
         </a>
         <button
           type="button"
           onClick={onSpeakAgain}
           className="min-h-14 rounded-full border-2 border-white font-semibold"
         >
-          चेतावनी फिर सुनें
+          {t("hearAgain")}
         </button>
         <button type="button" onClick={onClose} className="min-h-14 underline">
-          बंद करें
+          {t("close")}
         </button>
       </div>
     </dialog>

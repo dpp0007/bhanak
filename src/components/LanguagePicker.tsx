@@ -1,9 +1,14 @@
+import { useLanguage } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/languages";
 
 export function LanguagePicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const { t } = useLanguage();
   return (
     <label className="rounded-3xl bg-card p-4 shadow-soft">
-      <span className="mb-2 block font-semibold">भाषा · Language</span>
+      <span className="mb-2 block font-semibold">
+        🌐 {t("language")}
+        {t("language") !== "Language" && " · Language"}
+      </span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
