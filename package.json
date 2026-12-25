@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:calls": "node --env-file-if-exists=.env.local scripts/check-test-calls.ts"
   },
   "dependencies": {
     "next": "16.5.3",
